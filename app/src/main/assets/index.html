@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<title>酷唱 KTV · 手机点歌</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--red:#ff394d;--muted:#adaeb6;--pad:clamp(16px,5vw,28px);--safe:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:#09090b;color:#fff;font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main,footer{max-width:640px;margin:auto;padding-inline:var(--pad)}
+main{padding-bottom:calc(166px + var(--safe))}
+header{margin-inline:calc(-1 * var(--pad));padding:calc(10px + env(safe-area-inset-top,0px)) var(--pad) 0;
+background:linear-gradient(#09090bd9,transparent 44%,#09090b 97%),linear-gradient(90deg,#09090b99,transparent 75%),url('/stage.png') 74% 35%/cover no-repeat}
+.row,button,form,nav,article{display:flex;align-items:center}
+.between{justify-content:space-between}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.brand{font-size:18px;font-weight:850;gap:8px;letter-spacing:.25px}
+.brand svg{width:28px;height:30px;stroke-width:3.2;color:#ff293b}
+button,input{font:inherit;color:inherit;appearance:none;-webkit-appearance:none;border:0;background:none;padding:0;min-width:0}
+button{cursor:pointer;gap:6px;justify-content:center;min-height:44px;min-width:44px;touch-action:manipulation;transition:transform .14s,background .14s;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.94);background:#ffffff22}
+button:disabled{opacity:.65}
+#refresh{font-size:12px;color:#eee;gap:7px}
+#refresh:before{content:"";background:#ed8b54;width:7px;height:7px;border-radius:50%}
+#refresh.online:before{background:#59dfaa}
+#refresh svg{width:15px}
+h1{font-size:32px;letter-spacing:1px;line-height:1.15;margin:36px 0 20px;font-weight:850}
+form{border:1px solid #ffffff30;border-radius:15px;padding:5px 5px 5px 14px;gap:10px;background:#212125f5;box-shadow:0 6px 20px #0003}
+form:focus-within{border-color:#ff7784}
+form svg{color:#c2c2cb}
+input[type=search]{flex:1;font-size:16px;height:44px;outline:none}
+input::placeholder{color:#a8a8b1}
+#submit{background:#df1129;color:white;padding-inline:20px;border-radius:11px;font-weight:650}
+nav{gap:26px;border-bottom:1px solid #ffffff18;margin:14px 0 6px}
+nav button{position:relative;color:var(--muted);font-size:16px;font-weight:600;height:50px}
+nav button:last-child{margin-left:auto}
+nav button[aria-pressed=true]{color:white}
+nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;width:26px;height:3px;background:var(--red);border-radius:3px}
+#count{background:#2b2b31;border-radius:8px;font-size:12px;padding:1px 7px;color:#eee}
+h2{font-size:16px;margin:23px 0 6px}
+article{gap:13px;padding:14px 0;border-bottom:1px solid #ffffff12}
+.info{min-width:0;flex:1}
+strong,small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+strong{font-size:16px;font-weight:600}
+small{font-size:13px;color:var(--muted);margin-top:3px}
+.num{font-size:17px;color:#94949f;font-weight:700;font-variant-numeric:tabular-nums;width:26px}
+article:nth-of-type(-n+3) .num{color:#ff5363}
+.add{font-size:14px;font-weight:650;color:#ff6977;border-radius:22px;background:#ff33441a;padding-inline:14px}
+.add svg{width:16px}
+.empty{text-align:center;padding:54px 0 25px;color:var(--muted)}
+.empty b{font-size:18px;color:#eee;display:block;margin:12px 0 6px}
+.empty svg{width:50px;height:50px;color:var(--red);stroke-width:1.2}
+footer{position:fixed;bottom:0;left:0;right:0;border-top:1px solid #ffffff21;background:#19191dfc;box-shadow:0 -12px 28px #09090b88;padding-block:14px calc(9px + var(--safe));border-radius:22px 22px 0 0}
+.player{gap:12px}
+.disc{border-radius:50%;height:46px;width:46px;display:grid;place-items:center;background:repeating-radial-gradient(circle,#08080a 0 2px,#222225 2px 3px);box-shadow:0 0 0 1px #ffffff24}
+.disc:after{content:"";border:7px solid #f42a40;border-radius:50%;width:5px;height:5px}
+#play{background:#fff;color:#101013;border-radius:50%}
+#play svg,#skip svg{fill:currentColor;stroke-width:1.2}
+.tools{gap:12px;margin-top:10px}
+#vocal{border-radius:10px;background:#303036;min-width:84px;font-size:14px;font-weight:600}
+#vocal[aria-pressed=true]{background:#971529}
+#volume{flex:1;appearance:auto;accent-color:#ff394d;height:44px;margin:0}
+output{color:#ccc;font-size:13px;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+#toast{position:fixed;bottom:calc(152px + var(--safe));left:50%;transform:translateX(-50%);padding:11px 18px;border-radius:22px;color:#161616;background:white;white-space:nowrap;box-shadow:0 4px 25px #0006;font-weight:600}
+#toast:empty{display:none}
+@media(max-width:355px){nav{gap:14px}#submit{padding-inline:12px}.tools,.player{gap:8px}form{gap:6px}}
+@media(max-height:500px){footer{position:static}main{padding-bottom:20px}h1{margin-top:10px}#toast{bottom:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="row between">
+<div class="row brand"><svg viewBox="0 0 28 30"><path d="M2 11v8M8 6v18M14 2v26M20 8v14M26 12v6"/></svg>酷唱 KTV</div>
+<button id="refresh" aria-label="刷新连接和播放状态"><span id="status">连接中</span><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg></button>
+</div>
+<h1>手机点歌</h1>
+<form id="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input type="search" placeholder="输入歌名或歌手" aria-label="搜索歌名或歌手" id="query" enterkeyhint="search" maxlength="120">
+<button id="submit" type="submit">搜索</button></form>
+</header>
+<nav aria-label="点歌方式">
+<button id="mv" aria-pressed="true">MV 点歌</button>
+<button id="song" aria-pressed="false">纯音频</button>
+<button id="queue" aria-pressed="false">已点 <span id="count">–</span></button>
+</nav>
+<section id="list" aria-live="polite"></section>
+</main>
+<footer>
+<div class="row player">
+<div class="disc"></div><div class="info"><strong id="title">等待点歌</strong><small id="artist">暂无播放</small></div>
+<button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path id="symbol" d="M7 4v16l13-8Z"/></svg></button>
+<button id="skip" aria-label="切歌"><svg viewBox="0 0 24 24"><path d="M4 5v14l11-7Z M18 5h2v14h-2Z"/></svg></button>
+</div>
+<div class="row tools">
+<button id="vocal" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg><span id="mode">原唱</span></button>
+<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3ZM16 9q3 3 0 6M19 6q6 6 0 12"/></svg>
+<input id="volume" aria-label="伴奏音量" type="range" min="0" max="100" value="100"><output id="level" for="volume">–</output>
+</div>
+</footer>
+<div role="status" id="toast"></div>
+<script>
+const el=id=>document.getElementById(id),list=el('list'),query=el('query');
+let tab='mv',source='mv',queue=[],playing=false,vocal=false,toastTimer,volTimer;
+let viewId=0,pollId=0,queueId=0,holdVolume=0,connected=false,loaded=false;
+const text=(id,t)=>el(id).textContent=t;
+function notify(t){
+ clearTimeout(toastTimer);text('toast',t);
+ toastTimer=setTimeout(()=>text('toast',''),2100);
+}
+async function api(path,data){
+ const abort=typeof AbortController==='function'?new AbortController():null;
+ const timer=setTimeout(()=>{if(abort)abort.abort()},12000);
+ try{
+  const opt={cache:'no-store'};
+  if(abort)opt.signal=abort.signal;
+  if(data)Object.assign(opt,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const r=await fetch('/api/'+path,opt);
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const result=await r.json();
+  if(data&&result.success!==true)throw Error('Rejected');
+  return result;
+ }finally{clearTimeout(timer)}
+}
+function empty(title,hint=''){
+ list.innerHTML='<div class="empty"><svg viewBox="0 0 32 32"><path d="M9 22V8l17-4v15M9 13l17-4"/><ellipse cx="6" cy="23" rx="3.5" ry="3"/><ellipse cx="23" cy="20" rx="3.5" ry="3"/></svg><b></b><span></span></div>';
+ list.querySelector('b').textContent=title;
+ list.querySelector('span').textContent=hint;
+}
+function rows(items,results=false){
+ list.textContent='';
+ if(!items.length)return results?empty('没找到这首歌','试试歌名中的几个字或歌手名'):empty('点一首喜欢的歌','在上方搜索，点歌后会同步到电视');
+ const heading=document.createElement('h2');
+ heading.textContent=results?'搜索结果':tab==='queue'?'等待播放':'接下来播放';
+ list.appendChild(heading);
+ items.forEach((item,i)=>{
+  const row=document.createElement('article');
+  row.innerHTML='<span class="num"></span><div class="info"><strong></strong><small></small></div>';
+  row.querySelector('.num').textContent=String(i+1).padStart(2,'0');
+  row.querySelector('strong').textContent=item.title;
+  const mv=source==='mv'&&!!item.mvHash;
+  row.querySelector('small').textContent=(item.artist||'未知歌手')+(results?(mv?'  ·  MV':'  ·  音频'):'');
+  if(results){
+   const add=document.createElement('button');
+   add.className='add';add.textContent='＋ 点歌';
+   add.setAttribute('aria-label','点歌 '+item.title);
+   add.onclick=async()=>{
+    add.disabled=true;add.textContent='提交中';
+    try{
+     await api('add',{type:mv?'mv':'song',title:item.title,artist:item.artist||'',hash:mv?item.mvHash:item.hash,
+      albumAudioId:item.albumAudioId||'',duration:item.duration||0,cover:item.cover||''});
+     add.textContent='已点';notify('已发送到电视');setTimeout(refresh,350);
+    }catch(e){add.textContent='重试';notify('点歌失败，请检查电视连接')}
+    setTimeout(()=>{add.disabled=false;add.textContent='＋ 点歌'},1800);
+   };
+   row.appendChild(add);
+  }
+  list.appendChild(row);
+ });
+}
+function select(t){
+ tab=t;viewId++;
+ if(t!=='queue')source=t;
+ for(const k of ['mv','song','queue'])el(k).setAttribute('aria-pressed',String(k===t));
+ window.scrollTo(0,0);
+}
+function showQueue(){
+ if(tab!=='queue'&&query.value.trim())return;
+ if(!loaded)return empty('正在同步电视…');
+ rows(tab==='queue'?queue:queue.slice(0,4));
+}
+async function fetchQueue(){
+ const id=++queueId;
+ try{
+  const next=await api('playlist');
+  if(id!==queueId||!Array.isArray(next))return;
+  const changed=!loaded||JSON.stringify(queue)!==JSON.stringify(next);
+  loaded=true;queue=next;text('count',queue.length);
+  if(changed)showQueue();
+ }catch(e){
+  if(id!==queueId)return;
+  loaded=false;text('count','–');
+  if(tab==='queue'||!query.value.trim())empty('无法同步已点列表','检查同网连接后刷新，换网后请重新扫码');
+ }
+}
+async function search(){
+ const q=query.value.trim();
+ if(!q){query.focus();return}
+ query.blur();select(source);
+ const id=viewId;empty('正在搜索…');
+ try{
+  const results=await api('search?q='+encodeURIComponent(q)+'&type='+source);
+  if(id!==viewId)return;
+  if(!Array.isArray(results))throw Error();
+  rows(results,true);
+ }catch(e){if(id===viewId)empty('搜索失败','请检查网络后重新搜索')}
+}
+el('search').onsubmit=e=>{e.preventDefault();search()};
+query.oninput=()=>{
+ viewId++;
+ if(tab==='queue')return;
+ if(!query.value.trim())showQueue();
+ else empty('按搜索键查找歌曲');
+};
+for(const id of ['mv','song','queue'])el(id).onclick=()=>{
+ select(id);
+ if(id==='queue'){showQueue();fetchQueue()}
+ else if(query.value.trim())search();
+ else{showQueue();query.focus()}
+};
+function connection(ok){
+ connected=ok;el('refresh').classList.toggle('online',ok);
+ text('status',ok?'电视已连接':'连接中断 · 重试');
+}
+async function statusUpdate(){
+ const id=++pollId;
+ try{
+  const s=await api('status');
+  if(id!==pollId)return;
+  connection(true);playing=!!s.isPlaying;vocal=!!s.isVocalEliminated;
+  text('title',s.current?s.current.title:'等待点歌');
+  text('artist',s.current?(s.current.artist||'')+(s.loading?'  ·  加载中':playing?'  ·  播放中':'  ·  已暂停'):'暂无播放');
+  el('symbol').setAttribute('d',playing?'M6 5h4v14H6Z M14 5h4v14h-4Z':'M7 4v16l13-8Z');
+  el('play').setAttribute('aria-label',playing?'暂停':'播放');
+  text('mode',vocal?'伴奏':'原唱');
+  el('vocal').setAttribute('aria-pressed',String(vocal));
+  el('vocal').setAttribute('aria-label',vocal?'切换到原唱':'切换到伴奏');
+  if(!sendingVolume&&pendingVolume===null&&Date.now()>holdVolume&&typeof s.volume==='number'){
+   el('volume').value=Math.round(s.volume*100);text('level',el('volume').value+'%');
+  }
+ }catch(e){if(id===pollId)connection(false)}
+}
+let inFlight=0;
+async function refresh(){
+ inFlight++;
+ try{await Promise.all([statusUpdate(),fetchQueue()])}finally{inFlight--}
+}
+async function control(action,value,button){
+ if(button)button.disabled=true;
+ try{
+  await api('control',{action,value});
+  await new Promise(resolve=>setTimeout(resolve,200));
+  if(action!=='volume')await refresh();
+ }catch(e){notify('操作失败，请检查电视连接');statusUpdate()}
+ finally{if(button)button.disabled=false}
+}
+el('play').onclick=()=>control(playing?'pause':'play',null,el('play'));
+el('skip').onclick=()=>control('skip',null,el('skip'));
+el('vocal').onclick=()=>control('vocal',!vocal,el('vocal'));
+// Only one volume write may be in flight. Discard intermediate slider values.
+let pendingVolume=null,sendingVolume=false;
+async function sendVolume(){
+ if(sendingVolume||pendingVolume===null)return;
+ sendingVolume=true;
+ try{
+  while(pendingVolume!==null){
+   const value=pendingVolume;pendingVolume=null;
+   await control('volume',value);
+  }
+ }finally{
+  sendingVolume=false;holdVolume=Date.now()+350;
+  setTimeout(statusUpdate,400);
+ }
+}
+el('volume').oninput=e=>{
+ const v=Number(e.target.value);text('level',v+'%');pendingVolume=v/100;
+ clearTimeout(volTimer);volTimer=setTimeout(sendVolume,150);
+};
+el('refresh').onclick=async()=>{await refresh();notify(connected?'已刷新播放状态':'请确认同网，换网后请重新扫码')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+showQueue();refresh();setInterval(()=>{if(!document.hidden&&!inFlight)refresh()},3000);
+</script>
+</body>
+</html>
